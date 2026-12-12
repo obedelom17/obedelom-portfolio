@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796460447515,
+      "tag": "0000_create_contact_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796461501819,
+      "tag": "0001_portfolio_admin_content",
+      "breakpoints": true
+    }
+  ]
+}
