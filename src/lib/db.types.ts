@@ -9,6 +9,7 @@ export type ProjectRow = {
   stack: string[];
   status: string;
   images: string[];
+  videos: string[];
   demo_url: string | null;
   code_url: string | null;
   created_at: string;

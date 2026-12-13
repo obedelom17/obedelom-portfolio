@@ -13,7 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as ApiPublicMediaSplatRouteImport } from './routes/api/public/media/$'
+import { Route as ApiImgSplatRouteImport } from './routes/api/img/$'
+import { Route as ApiVideoSplatRouteImport } from './routes/api/video/$'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,9 +35,14 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiPublicMediaSplatRoute = ApiPublicMediaSplatRouteImport.update({
-  id: '/api/public/media/$',
-  path: '/api/public/media/$',
+const ApiImgSplatRoute = ApiImgSplatRouteImport.update({
+  id: '/api/img/$',
+  path: '/api/img/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiVideoSplatRoute = ApiVideoSplatRouteImport.update({
+  id: '/api/video/$',
+  path: '/api/video/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -44,13 +50,15 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/api/public/media/$': typeof ApiPublicMediaSplatRoute
+  '/api/img/$': typeof ApiImgSplatRoute
+  '/api/video/$': typeof ApiVideoSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/api/public/media/$': typeof ApiPublicMediaSplatRoute
+  '/api/img/$': typeof ApiImgSplatRoute
+  '/api/video/$': typeof ApiVideoSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -58,27 +66,30 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
-  '/api/public/media/$': typeof ApiPublicMediaSplatRoute
+  '/api/img/$': typeof ApiImgSplatRoute
+  '/api/video/$': typeof ApiVideoSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/admin' | '/api/public/media/$'
+  fullPaths: '/' | '/auth' | '/admin' | '/api/img/$' | '/api/video/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/admin' | '/api/public/media/$'
+  to: '/' | '/auth' | '/admin' | '/api/img/$' | '/api/video/$'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/admin'
-    | '/api/public/media/$'
+    | '/api/img/$'
+    | '/api/video/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  ApiPublicMediaSplatRoute: typeof ApiPublicMediaSplatRoute
+  ApiImgSplatRoute: typeof ApiImgSplatRoute
+  ApiVideoSplatRoute: typeof ApiVideoSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -111,11 +122,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/media/$': {
-      id: '/api/public/media/$'
-      path: '/api/public/media/$'
-      fullPath: '/api/public/media/$'
-      preLoaderRoute: typeof ApiPublicMediaSplatRouteImport
+    '/api/img/$': {
+      id: '/api/img/$'
+      path: '/api/img/$'
+      fullPath: '/api/img/$'
+      preLoaderRoute: typeof ApiImgSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/video/$': {
+      id: '/api/video/$'
+      path: '/api/video/$'
+      fullPath: '/api/video/$'
+      preLoaderRoute: typeof ApiVideoSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -136,7 +154,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  ApiPublicMediaSplatRoute: ApiPublicMediaSplatRoute,
+  ApiImgSplatRoute: ApiImgSplatRoute,
+  ApiVideoSplatRoute: ApiVideoSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

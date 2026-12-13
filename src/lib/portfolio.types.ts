@@ -17,6 +17,7 @@ export type Project = {
   stack: string[];
   status: ProjectStatus;
   images: string[];
+  videos: string[];
   demo: string | null;
   code: string | null;
 };
@@ -61,6 +62,7 @@ export function toProject(row: ProjectRow): Project {
     stack: row.stack,
     status: isStatus(row.status) ? row.status : "completed",
     images: row.images,
+    videos: row.videos,
     demo: row.demo_url,
     code: row.code_url,
   };

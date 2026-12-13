@@ -37,16 +37,14 @@ export const adminList = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
   .inputValidator(z.object({ table: tableSchema }))
   .handler(async ({ data }) => {
-    const { ready } = await import("./db.server");
-    const sql = await ready();
-    const rows = await sql`select * from ${sql(data.table)} order by position, created_at`;
-    return rows.map((row) => ({
-      ...row,
-      created_at: new Date(String(row["created_at"])).toISOString(),
-    })) as unknown as Record<string, string | number | string[] | null>[];
+    const { readCollection } = await import("./content-store.server");
+    return (await readCollection(data.table)) as unknown as Record<
+      string,
+      string | number | string[] | null
+    >[];
   });
 
-/** Only the columns the admin form defines may be written. */
+/** Only the fields the admin form defines may be written. */
 function columnsFor(table: (typeof TABLES)[number]): string[] {
   return ENTITIES.find((e) => e.table === table)?.fields.map((f) => f.key) ?? [];
 }
@@ -56,56 +54,58 @@ export const adminSave = createServerFn({ method: "POST" })
   .inputValidator(
     z.object({
       table: tableSchema,
-      id: z.string().uuid().nullable(),
+      id: z.string().min(1).max(100).nullable(),
       payload: z.record(z.string(), z.unknown()),
     }),
   )
   .handler(async ({ data }) => {
     const { ready } = await import("./db.server");
     const sql = await ready();
-    const allowed = columnsFor(data.table);
-    const row: Record<string, unknown> = {};
-    for (const key of allowed) {
+    const patch: Record<string, string | string[] | null> = {};
+    for (const key of columnsFor(data.table)) {
       if (!(key in data.payload)) continue;
       const value = data.payload[key];
       if (Array.isArray(value))
-        row[key] = (sql as unknown as { array: (v: string[], oid: number) => unknown }).array(
-          value.filter((v): v is string => typeof v === "string"),
-          1009,
-        );
-      else if (typeof value === "string" || value === null) row[key] = value;
+        patch[key] = value.filter((v): v is string => typeof v === "string");
+      else if (typeof value === "string" || value === null) patch[key] = value;
     }
     if (data.id === null) {
+      const id = crypto.randomUUID();
       const [max] =
-        await sql`select coalesce(max(position) + 1, 0) as next from ${sql(data.table)}`;
-      row["position"] = Number(max?.["next"] ?? 0);
-      await sql`insert into ${sql(data.table)} ${sql(row as never, ...Object.keys(row))}`;
-    } else if (Object.keys(row).length > 0) {
-      await sql`update ${sql(data.table)} set ${sql(row as never, ...Object.keys(row))} where id = ${data.id}`;
+        await sql`select coalesce(max(sort_order) + 1, 1) as next from content where collection = ${data.table}`;
+      const order = Number(max?.["next"] ?? 1);
+      const doc = { ...patch, id, sort_order: order };
+      await sql`insert into content (collection, id, sort_order, data) values (${data.table}, ${id}, ${order}, ${sql.json(doc as never)}::jsonb)`;
+    } else {
+      // Merge into the stored document so fields the form does not show (such as videos) are kept.
+      await sql`update content set data = data || ${sql.json(patch as never)}::jsonb where collection = ${data.table} and id = ${data.id}`;
     }
     return { ok: true as const };
   });
 
 export const adminDelete = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
-  .inputValidator(z.object({ table: tableSchema, id: z.string().uuid() }))
+  .inputValidator(z.object({ table: tableSchema, id: z.string().min(1).max(100) }))
   .handler(async ({ data }) => {
     const { ready } = await import("./db.server");
     const sql = await ready();
-    await sql`delete from ${sql(data.table)} where id = ${data.id}`;
+    await sql`delete from content where collection = ${data.table} and id = ${data.id}`;
     return { ok: true as const };
   });
 
 /** Saves the new order: the ids, first to last. */
 export const adminReorder = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
-  .inputValidator(z.object({ table: tableSchema, ids: z.array(z.string().uuid()).max(500) }))
+  .inputValidator(
+    z.object({ table: tableSchema, ids: z.array(z.string().min(1).max(100)).max(500) }),
+  )
   .handler(async ({ data }) => {
     const { ready } = await import("./db.server");
     const sql = await ready();
     await sql.begin(async (tx) => {
       for (const [position, id] of data.ids.entries()) {
-        await tx`update ${tx(data.table)} set position = ${position} where id = ${id}`;
+        const order = position + 1;
+        await tx`update content set sort_order = ${order}, data = data || ${tx.json({ sort_order: order })}::jsonb where collection = ${data.table} and id = ${id}`;
       }
     });
     return { ok: true as const };
@@ -126,10 +126,10 @@ export const uploadImage = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { ready } = await import("./db.server");
     const sql = await ready();
-    const name = `${crypto.randomUUID()}.${data.ext}`;
+    const id = crypto.randomUUID();
     const bytes = Buffer.from(await data.file.arrayBuffer());
-    await sql`insert into media (name, content_type, data) values (${name}, ${data.file.type}, ${bytes})`;
-    return { url: mediaUrl(name) };
+    await sql`insert into images (id, content_type, data) values (${id}, ${data.file.type}, ${bytes})`;
+    return { url: mediaUrl(id) };
   });
 
 export const listMessages = createServerFn({ method: "GET" })

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Play } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useApp } from "@/lib/app-context";
 import { useOs } from "@/lib/os";
@@ -15,6 +15,17 @@ export function ProjectApp({ windowId, projectId }: { windowId: string; projectI
   const [shot, setShot] = useState(0);
   useEffect(() => setShot(0), [projectId]);
   if (!project) return null;
+
+  // Videos come first (with their poster), then the screenshots.
+  const media: { kind: "video" | "image"; src: string; poster?: string | undefined }[] = [
+    ...project.videos.map((src) => ({
+      kind: "video" as const,
+      src,
+      poster: new URL(src, "http://x").searchParams.get("poster") ?? undefined,
+    })),
+    ...project.images.map((src) => ({ kind: "image" as const, src })),
+  ];
+  const current = media[shot] ?? media[0];
 
   const go = (dir: 1 | -1) => {
     const next = projects[(index + dir + projects.length) % projects.length];
@@ -62,29 +73,52 @@ export function ProjectApp({ windowId, projectId }: { windowId: string; projectI
       <div className="mt-6 grid gap-8 @3xl:grid-cols-12">
         <div className="@3xl:col-span-7">
           <div className="overflow-hidden rounded-xl border border-border bg-card">
-            <img
-              src={project.images[shot] ?? project.images[0] ?? ""}
-              alt={`${project.title} — ${t.projects.image} ${shot + 1}`}
-              className="w-full"
-            />
+            {current?.kind === "video" ? (
+              <video
+                key={current.src}
+                src={current.src}
+                poster={current.poster}
+                controls
+                playsInline
+                preload="metadata"
+                className="aspect-video w-full bg-foreground"
+              />
+            ) : (
+              <img
+                src={current?.src ?? ""}
+                alt={`${project.title} — ${t.projects.image} ${shot + 1}`}
+                className="w-full"
+              />
+            )}
           </div>
-          {project.images.length > 1 && (
+          {media.length > 1 && (
             <div className="mt-3 grid grid-cols-4 gap-2 @xl:grid-cols-6">
-              {project.images.map((src, i) => (
+              {media.map((item, i) => (
                 <button
-                  key={src}
+                  key={item.src}
                   type="button"
                   onClick={() => setShot(i)}
-                  aria-label={`${t.projects.image} ${i + 1}`}
+                  aria-label={`${item.kind === "video" ? "Video" : t.projects.image} ${i + 1}`}
                   aria-pressed={i === shot}
-                  className={`overflow-hidden rounded-lg border-2 transition-all ${i === shot ? "border-primary" : "border-transparent opacity-60 hover:opacity-100"}`}
+                  className={`relative overflow-hidden rounded-lg border-2 transition-all ${i === shot ? "border-primary" : "border-transparent opacity-60 hover:opacity-100"}`}
                 >
-                  <img
-                    src={src}
-                    alt=""
-                    loading="lazy"
-                    className="aspect-video w-full object-cover object-top"
-                  />
+                  {item.kind === "video" && !item.poster ? (
+                    <span className="flex aspect-video w-full items-center justify-center bg-foreground text-background">
+                      <Play className="h-5 w-5" />
+                    </span>
+                  ) : (
+                    <img
+                      src={item.kind === "video" ? item.poster : item.src}
+                      alt=""
+                      loading="lazy"
+                      className="aspect-video w-full object-cover object-top"
+                    />
+                  )}
+                  {item.kind === "video" && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-foreground/30 text-background">
+                      <Play className="h-5 w-5" />
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
