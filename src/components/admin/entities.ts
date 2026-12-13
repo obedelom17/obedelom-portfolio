@@ -1,7 +1,14 @@
 import { PROJECT_STATUSES } from "@/lib/portfolio.types";
 
 export type FieldKind = "text" | "textarea" | "lines" | "tags" | "status" | "image" | "images";
-export type Field = { key: string; label: string; kind: FieldKind; required?: boolean; nullable?: boolean; hint?: string };
+export type Field = {
+  key: string;
+  label: string;
+  kind: FieldKind;
+  required?: boolean;
+  nullable?: boolean;
+  hint?: string;
+};
 export type TableName = "projects" | "internships" | "certifications";
 export type Row = Record<string, unknown> & { id: string; position: number };
 export type FormValues = Record<string, string | string[]>;
@@ -24,11 +31,17 @@ export const STATUS_LABELS: Record<string, string> = {
   security: "Cybersécurité",
 };
 
-const first = (value: unknown) => (Array.isArray(value) && typeof value[0] === "string" ? value[0] : null);
+const first = (value: unknown) =>
+  Array.isArray(value) && typeof value[0] === "string" ? value[0] : null;
 const text = (value: unknown) => (typeof value === "string" && value ? value : null);
 const fr = (key: string, label: string, kind: FieldKind = "text", required = false): Field[] => [
   { key: `${key}_fr`, label: `${label} (français)`, kind, required },
-  { key: `${key}_en`, label: `${label} (anglais)`, kind, hint: "Laissé vide, le français s'affiche aussi en anglais." },
+  {
+    key: `${key}_en`,
+    label: `${label} (anglais)`,
+    kind,
+    hint: "Laissé vide, le français s'affiche aussi en anglais.",
+  },
 ];
 
 export const ENTITIES: Entity[] = [
@@ -47,7 +60,12 @@ export const ENTITIES: Entity[] = [
       { key: "stack", label: "Technologies", kind: "tags", hint: "Séparées par des virgules." },
       { key: "demo_url", label: "Lien du site", kind: "text", nullable: true },
       { key: "code_url", label: "Lien du code source", kind: "text", nullable: true },
-      { key: "images", label: "Captures d'écran", kind: "images", hint: "La première sert de couverture." },
+      {
+        key: "images",
+        label: "Captures d'écran",
+        kind: "images",
+        hint: "La première sert de couverture.",
+      },
     ],
   },
   {
@@ -88,7 +106,10 @@ export const ENTITIES: Entity[] = [
 ];
 
 const splitOn = (value: string, separator: string | RegExp) =>
-  value.split(separator).map((part) => part.trim()).filter(Boolean);
+  value
+    .split(separator)
+    .map((part) => part.trim())
+    .filter(Boolean);
 
 /** Database row -> what the form inputs hold. */
 export function toForm(fields: Field[], row: Row | null): FormValues {
@@ -99,14 +120,18 @@ export function toForm(fields: Field[], row: Row | null): FormValues {
     if (field.kind === "images") values[field.key] = list;
     else if (field.kind === "lines") values[field.key] = list.join("\n");
     else if (field.kind === "tags") values[field.key] = list.join(", ");
-    else if (field.kind === "status") values[field.key] = typeof raw === "string" ? raw : (PROJECT_STATUSES[2] ?? "completed");
+    else if (field.kind === "status")
+      values[field.key] = typeof raw === "string" ? raw : (PROJECT_STATUSES[2] ?? "completed");
     else values[field.key] = typeof raw === "string" ? raw : "";
   }
   return values;
 }
 
 /** Form inputs -> the columns to save. Returns the label of the first missing required field instead, if any. */
-export function toPayload(fields: Field[], values: FormValues): { payload: Record<string, unknown> } | { missing: string } {
+export function toPayload(
+  fields: Field[],
+  values: FormValues,
+): { payload: Record<string, unknown> } | { missing: string } {
   const payload: Record<string, unknown> = {};
   for (const field of fields) {
     const value = values[field.key] ?? "";

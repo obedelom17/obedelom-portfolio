@@ -1,6 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowLeft, ArrowUp, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ImagePlus,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -16,18 +26,40 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
 import { MAX_IMAGE_BYTES, MEDIA_TYPES } from "@/lib/media";
-import { uploadImage } from "@/lib/portfolio.functions";
+import {
+  adminDelete,
+  adminList,
+  adminReorder,
+  adminSave,
+  uploadImage,
+} from "@/lib/admin.functions";
 import { PROJECT_STATUSES } from "@/lib/portfolio.types";
-import { STATUS_LABELS, toForm, toPayload, type Entity, type Field, type FormValues, type Row, type TableName } from "./entities";
-
-// The three tables share one editor, so the table name is only known at runtime: the typed
-// client cannot follow that, and each call narrows to one table shape. RLS still decides every write.
-const from = (table: TableName) => supabase.from(table as "projects");
+import {
+  STATUS_LABELS,
+  toForm,
+  toPayload,
+  type Entity,
+  type Field,
+  type FormValues,
+  type Row,
+} from "./entities";
 
 function useUpload() {
   const upload = useServerFn(uploadImage);
@@ -51,7 +83,17 @@ function useUpload() {
   };
 }
 
-function ImagesField({ value, multiple, label, onChange }: { value: string[]; multiple: boolean; label: string; onChange: (next: string[]) => void }) {
+function ImagesField({
+  value,
+  multiple,
+  label,
+  onChange,
+}: {
+  value: string[];
+  multiple: boolean;
+  label: string;
+  onChange: (next: string[]) => void;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const upload = useUpload();
   const [busy, setBusy] = useState(false);
@@ -73,7 +115,10 @@ function ImagesField({ value, multiple, label, onChange }: { value: string[]; mu
     <div>
       <ul className="grid grid-cols-3 gap-3">
         {value.map((url, i) => (
-          <li key={url} className="relative overflow-hidden rounded-lg border border-border bg-card">
+          <li
+            key={url}
+            className="relative overflow-hidden rounded-lg border border-border bg-card"
+          >
             <img src={url} alt={`${label} ${i + 1}`} className="aspect-video w-full object-cover" />
             <div className="flex items-center justify-between gap-1 p-1">
               {multiple && (
@@ -83,28 +128,66 @@ function ImagesField({ value, multiple, label, onChange }: { value: string[]; mu
                   size="icon"
                   disabled={i === 0}
                   aria-label={`Avancer l'image ${i + 1}`}
-                  onClick={() => onChange(value.map((u, j) => (j === i - 1 ? url : j === i ? (value[i - 1] ?? u) : u)))}
+                  onClick={() =>
+                    onChange(
+                      value.map((u, j) => (j === i - 1 ? url : j === i ? (value[i - 1] ?? u) : u)),
+                    )
+                  }
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
               )}
-              <Button type="button" variant="ghost" size="icon" className="ml-auto" aria-label={`Retirer l'image ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="ml-auto"
+                aria-label={`Retirer l'image ${i + 1}`}
+                onClick={() => onChange(value.filter((_, j) => j !== i))}
+              >
                 <X className="h-4 w-4" />
               </Button>
             </div>
           </li>
         ))}
       </ul>
-      <input ref={input} type="file" accept={Object.keys(MEDIA_TYPES).join(",")} multiple={multiple} className="sr-only" tabIndex={-1} aria-label={label} onChange={(e) => add(e.target.files)} />
-      <Button type="button" variant="outline" className="mt-3" disabled={busy} onClick={() => input.current?.click()}>
+      <input
+        ref={input}
+        type="file"
+        accept={Object.keys(MEDIA_TYPES).join(",")}
+        multiple={multiple}
+        className="sr-only"
+        tabIndex={-1}
+        aria-label={label}
+        onChange={(e) => add(e.target.files)}
+      />
+      <Button
+        type="button"
+        variant="outline"
+        className="mt-3"
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImagePlus className="h-4 w-4" />}
-        {multiple ? "Ajouter des images" : value.length > 0 ? "Remplacer l'image" : "Choisir une image"}
+        {multiple
+          ? "Ajouter des images"
+          : value.length > 0
+            ? "Remplacer l'image"
+            : "Choisir une image"}
       </Button>
     </div>
   );
 }
 
-function FieldInput({ field, value, onChange }: { field: Field; value: string | string[]; onChange: (next: string | string[]) => void }) {
+function FieldInput({
+  field,
+  value,
+  onChange,
+}: {
+  field: Field;
+  value: string | string[];
+  onChange: (next: string | string[]) => void;
+}) {
   const id = useId();
   const textValue = typeof value === "string" ? value : "";
   return (
@@ -116,7 +199,12 @@ function FieldInput({ field, value, onChange }: { field: Field; value: string | 
       {field.kind === "text" || field.kind === "tags" ? (
         <Input id={id} value={textValue} onChange={(e) => onChange(e.target.value)} />
       ) : field.kind === "textarea" || field.kind === "lines" ? (
-        <Textarea id={id} rows={field.kind === "lines" ? 6 : 4} value={textValue} onChange={(e) => onChange(e.target.value)} />
+        <Textarea
+          id={id}
+          rows={field.kind === "lines" ? 6 : 4}
+          value={textValue}
+          onChange={(e) => onChange(e.target.value)}
+        />
       ) : field.kind === "status" ? (
         <Select value={textValue} onValueChange={onChange}>
           <SelectTrigger id={id}>
@@ -131,9 +219,19 @@ function FieldInput({ field, value, onChange }: { field: Field; value: string | 
           </SelectContent>
         </Select>
       ) : field.kind === "images" ? (
-        <ImagesField label={field.label} multiple value={Array.isArray(value) ? value : []} onChange={onChange} />
+        <ImagesField
+          label={field.label}
+          multiple
+          value={Array.isArray(value) ? value : []}
+          onChange={onChange}
+        />
       ) : (
-        <ImagesField label={field.label} multiple={false} value={textValue ? [textValue] : []} onChange={(next) => onChange(next[0] ?? "")} />
+        <ImagesField
+          label={field.label}
+          multiple={false}
+          value={textValue ? [textValue] : []}
+          onChange={(next) => onChange(next[0] ?? "")}
+        />
       )}
       {field.hint && <p className="text-sm text-muted-foreground">{field.hint}</p>}
     </div>
@@ -146,26 +244,36 @@ export function EntityManager({ entity }: { entity: Entity }) {
   const [editing, setEditing] = useState<Row | "new" | null>(null);
   const [values, setValues] = useState<FormValues>({});
   const [removing, setRemoving] = useState<Row | null>(null);
+  const list = useServerFn(adminList);
+  const saveRow = useServerFn(adminSave);
+  const deleteRow = useServerFn(adminDelete);
+  const reorder = useServerFn(adminReorder);
 
-  const { data: rows = [], isPending, isError } = useQuery({
+  const {
+    data: rows = [],
+    isPending,
+    isError,
+  } = useQuery({
     queryKey: key,
-    queryFn: async (): Promise<Row[]> => {
-      const { data, error } = await from(entity.table).select("*").order("position").order("created_at");
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async (): Promise<Row[]> => (await list({ data: { table: entity.table } })) as Row[],
   });
 
   // The public page reads the same tables through its own cached query.
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: key }), queryClient.invalidateQueries({ queryKey: ["portfolio"] })]);
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: key }),
+      queryClient.invalidateQueries({ queryKey: ["portfolio"] }),
+    ]);
 
   const save = useMutation({
     mutationFn: async (payload: Record<string, unknown>) => {
-      const result =
-        editing === "new"
-          ? await from(entity.table).insert({ ...payload, position: rows.reduce((max, row) => Math.max(max, row.position + 1), 0) } as never)
-          : await from(entity.table).update(payload as never).eq("id", editing?.id ?? "");
-      if (result.error) throw result.error;
+      await saveRow({
+        data: {
+          table: entity.table,
+          id: editing === "new" || editing === null ? null : editing.id,
+          payload,
+        },
+      });
     },
     onSuccess: async () => {
       await refresh();
@@ -177,8 +285,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
 
   const remove = useMutation({
     mutationFn: async (row: Row) => {
-      const { error } = await from(entity.table).delete().eq("id", row.id);
-      if (error) throw error;
+      await deleteRow({ data: { table: entity.table, id: row.id } });
     },
     onSuccess: async () => {
       await refresh();
@@ -194,12 +301,7 @@ export function EntityManager({ entity }: { entity: Entity }) {
       const [row] = next.splice(index, 1);
       if (!row) return;
       next.splice(index + dir, 0, row);
-      // Renumber, writing only the rows whose place changed.
-      for (const [position, item] of next.entries()) {
-        if (item.position === position) continue;
-        const { error } = await from(entity.table).update({ position } as never).eq("id", item.id);
-        if (error) throw error;
-      }
+      await reorder({ data: { table: entity.table, ids: next.map((item) => item.id) } });
     },
     onSuccess: refresh,
     onError: () => toast.error("Le déplacement a échoué."),
@@ -233,8 +335,14 @@ export function EntityManager({ entity }: { entity: Entity }) {
       </div>
 
       {isPending && <p className="text-muted-foreground">Chargement…</p>}
-      {isError && <p className="text-destructive">Le contenu n'a pas pu être chargé. Recharge la page.</p>}
-      {!isPending && !isError && rows.length === 0 && <p className="text-muted-foreground">Rien pour l'instant. Ajoute ton premier {entity.singular}.</p>}
+      {isError && (
+        <p className="text-destructive">Le contenu n'a pas pu être chargé. Recharge la page.</p>
+      )}
+      {!isPending && !isError && rows.length === 0 && (
+        <p className="text-muted-foreground">
+          Rien pour l'instant. Ajoute ton premier {entity.singular}.
+        </p>
+      )}
 
       <ul className="divide-y divide-border rounded-xl border border-border">
         {rows.map((row, index) => {
@@ -242,25 +350,58 @@ export function EntityManager({ entity }: { entity: Entity }) {
           const subtitle = String(row[entity.subtitleKey] ?? "");
           const thumb = entity.thumb(row);
           return (
-            <li key={row.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+            <li
+              key={row.id}
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]"
+            >
               <span className="flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-card">
-                {thumb && <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                {thumb && (
+                  <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                )}
               </span>
               <div className="min-w-0">
                 <p className="truncate font-semibold">{title}</p>
-                <p className="truncate text-sm text-muted-foreground">{STATUS_LABELS[subtitle] ?? subtitle}</p>
+                <p className="truncate text-sm text-muted-foreground">
+                  {STATUS_LABELS[subtitle] ?? subtitle}
+                </p>
               </div>
               <div className="col-span-2 flex items-center justify-end gap-1 sm:col-span-1">
-                <Button type="button" variant="ghost" size="icon" disabled={index === 0 || move.isPending} aria-label={`Monter ${title}`} onClick={() => move.mutate({ index, dir: -1 })}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={index === 0 || move.isPending}
+                  aria-label={`Monter ${title}`}
+                  onClick={() => move.mutate({ index, dir: -1 })}
+                >
                   <ArrowUp className="h-4 w-4" />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" disabled={index === rows.length - 1 || move.isPending} aria-label={`Descendre ${title}`} onClick={() => move.mutate({ index, dir: 1 })}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={index === rows.length - 1 || move.isPending}
+                  aria-label={`Descendre ${title}`}
+                  onClick={() => move.mutate({ index, dir: 1 })}
+                >
                   <ArrowDown className="h-4 w-4" />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Modifier ${title}`} onClick={() => open(row)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Modifier ${title}`}
+                  onClick={() => open(row)}
+                >
                   <Pencil className="h-4 w-4" />
                 </Button>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer ${title}`} onClick={() => setRemoving(row)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Supprimer ${title}`}
+                  onClick={() => setRemoving(row)}
+                >
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
@@ -272,8 +413,12 @@ export function EntityManager({ entity }: { entity: Entity }) {
       <Sheet open={editing !== null} onOpenChange={(isOpen) => !isOpen && setEditing(null)}>
         <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-2xl">
           <SheetHeader className="border-b border-border p-6">
-            <SheetTitle>{editing === "new" ? `Nouveau ${entity.singular}` : `Modifier le ${entity.singular}`}</SheetTitle>
-            <SheetDescription>Les changements apparaissent sur le portfolio dès l'enregistrement.</SheetDescription>
+            <SheetTitle>
+              {editing === "new" ? `Nouveau ${entity.singular}` : `Modifier le ${entity.singular}`}
+            </SheetTitle>
+            <SheetDescription>
+              Les changements apparaissent sur le portfolio dès l'enregistrement.
+            </SheetDescription>
           </SheetHeader>
           <form
             className="flex min-h-0 flex-1 flex-col"
@@ -284,7 +429,12 @@ export function EntityManager({ entity }: { entity: Entity }) {
           >
             <div className="grid flex-1 gap-6 overflow-y-auto p-6" data-lenis-prevent>
               {entity.fields.map((field) => (
-                <FieldInput key={field.key} field={field} value={values[field.key] ?? ""} onChange={(next) => setValues((v) => ({ ...v, [field.key]: next }))} />
+                <FieldInput
+                  key={field.key}
+                  field={field}
+                  value={values[field.key] ?? ""}
+                  onChange={(next) => setValues((v) => ({ ...v, [field.key]: next }))}
+                />
               ))}
             </div>
             <SheetFooter className="border-t border-border p-6">
@@ -303,8 +453,12 @@ export function EntityManager({ entity }: { entity: Entity }) {
       <AlertDialog open={removing !== null} onOpenChange={(isOpen) => !isOpen && setRemoving(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Supprimer « {String(removing?.[entity.titleKey] ?? "")} » ?</AlertDialogTitle>
-            <AlertDialogDescription>Ce {entity.singular} disparaîtra du portfolio. Cette action est définitive.</AlertDialogDescription>
+            <AlertDialogTitle>
+              Supprimer « {String(removing?.[entity.titleKey] ?? "")} » ?
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              Ce {entity.singular} disparaîtra du portfolio. Cette action est définitive.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Annuler</AlertDialogCancel>

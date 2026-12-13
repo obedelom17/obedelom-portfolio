@@ -1,10 +1,24 @@
 import { motion, useMotionValue, useSpring, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Pulls its child toward the pointer, like a magnet. */
-export function Magnetic({ children, strength = 0.35, className }: { children: ReactNode; strength?: number; className?: string }) {
+export function Magnetic({
+  children,
+  strength = 0.35,
+  className,
+}: {
+  children: ReactNode;
+  strength?: number;
+  className?: string;
+}) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const sx = useSpring(x, { stiffness: 180, damping: 14, mass: 0.4 });
@@ -20,14 +34,29 @@ export function Magnetic({ children, strength = 0.35, className }: { children: R
     y.set(0);
   };
   return (
-    <motion.div className={`inline-block ${className ?? ""}`} style={{ x: sx, y: sy }} onPointerMove={onMove} onPointerLeave={reset}>
+    <motion.div
+      className={`inline-block ${className ?? ""}`}
+      style={{ x: sx, y: sy }}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+    >
       {children}
     </motion.div>
   );
 }
 
 /** Fades and lifts content in when it scrolls into view. */
-export function Reveal({ children, delay = 0, className, y = 40 }: { children: ReactNode; delay?: number; className?: string; y?: number }) {
+export function Reveal({
+  children,
+  delay = 0,
+  className,
+  y = 40,
+}: {
+  children: ReactNode;
+  delay?: number;
+  className?: string;
+  y?: number;
+}) {
   const reduce = useReducedMotion();
   return (
     <motion.div
@@ -43,13 +72,25 @@ export function Reveal({ children, delay = 0, className, y = 40 }: { children: R
 }
 
 /** Each word rises from behind a mask, one after the other. */
-export function SplitWords({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
+export function SplitWords({
+  text,
+  className,
+  delay = 0,
+}: {
+  text: string;
+  className?: string;
+  delay?: number;
+}) {
   const reduce = useReducedMotion();
   const words = text.split(" ");
   return (
     <span className={className} aria-label={text}>
       {words.map((word, i) => (
-        <span key={`${word}-${i}`} aria-hidden className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+        <span
+          key={`${word}-${i}`}
+          aria-hidden
+          className="inline-block overflow-hidden pb-[0.12em] align-bottom"
+        >
           <motion.span
             className="inline-block"
             initial={reduce ? false : { y: "110%", rotate: 6 }}
@@ -93,7 +134,15 @@ export function CountUp({ to, className }: { to: number; className?: string }) {
 }
 
 /** Card that tilts in 3D toward the pointer. */
-export function Tilt({ children, className, max = 9 }: { children: ReactNode; className?: string; max?: number }) {
+export function Tilt({
+  children,
+  className,
+  max = 9,
+}: {
+  children: ReactNode;
+  className?: string;
+  max?: number;
+}) {
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
   const srx = useSpring(rx, { stiffness: 160, damping: 16 });
@@ -109,8 +158,16 @@ export function Tilt({ children, className, max = 9 }: { children: ReactNode; cl
     ry.set(0);
   };
   return (
-    <div className={className} style={{ perspective: 1200 }} onPointerMove={onMove} onPointerLeave={reset}>
-      <motion.div className="h-full w-full" style={{ rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" }}>
+    <div
+      className={className}
+      style={{ perspective: 1200 }}
+      onPointerMove={onMove}
+      onPointerLeave={reset}
+    >
+      <motion.div
+        className="h-full w-full"
+        style={{ rotateX: srx, rotateY: sry, transformStyle: "preserve-3d" }}
+      >
         {children}
       </motion.div>
     </div>

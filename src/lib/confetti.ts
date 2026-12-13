@@ -15,7 +15,10 @@ export function confetti(x: number, y: number) {
     el.animate(
       [
         { transform: "translate(0,0) rotate(0deg)", opacity: 1 },
-        { transform: `translate(${dx}px,${dy + 420}px) rotate(${Math.random() * 900 - 450}deg)`, opacity: 0 },
+        {
+          transform: `translate(${dx}px,${dy + 420}px) rotate(${Math.random() * 900 - 450}deg)`,
+          opacity: 0,
+        },
       ],
       { duration: 1100 + Math.random() * 700, easing: "cubic-bezier(.15,.7,.3,1)" },
     ).onfinish = () => el.remove();

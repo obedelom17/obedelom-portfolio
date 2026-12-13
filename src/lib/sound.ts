@@ -60,7 +60,14 @@ export function setSoundEnabled(on: boolean) {
   startMusic();
 }
 
-function tone(freq: number, dur: number, vol: number, type: OscillatorType = "sine", endFreq?: number, delay = 0) {
+function tone(
+  freq: number,
+  dur: number,
+  vol: number,
+  type: OscillatorType = "sine",
+  endFreq?: number,
+  delay = 0,
+) {
   if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -112,7 +119,10 @@ const effects = {
   },
   close: () => tone(660, 0.14, 0.045, "sine", 300),
   whoosh: () => sweep(300, 3600, 0.38, 0.09),
-  success: () => [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.32, 0.06, "sine", undefined, i * 0.075)),
+  success: () =>
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+      tone(f, 0.32, 0.06, "sine", undefined, i * 0.075),
+    ),
   error: () => {
     tone(196, 0.16, 0.05, "square");
     tone(147, 0.22, 0.05, "square", undefined, 0.13);

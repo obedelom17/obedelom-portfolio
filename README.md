@@ -35,3 +35,9 @@ FR : la page d'accueil est un bureau de type logiciel. Les rubriques (À propos,
 EN: the home page is a software-style desktop. Each section (About, Projects, Education, Internships, Skills, Certifications, Terminal, Contact, Resume, Settings) opens in a window that can be dragged, resized, minimized and maximized. Quick search with Ctrl/Cmd + K. On phones every window opens full screen from a home screen. Content is still edited in /admin and in `src/lib/content.ts`.
 
 Code: `src/lib/os.tsx` (window manager), `src/components/os/` (desktop, dock, windows) and `src/components/os/apps/` (one file per application).
+
+## Base de données Neon / Neon database
+
+FR : le contenu (projets, stages, certifications), les messages et les images envoyées depuis /admin sont dans Neon. Les tables se créent toutes seules au premier appel. Variables Vercel : `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `NITRO_PRESET=vercel`. Migration unique depuis l'ancienne base : `DATABASE_URL="..." node scripts/import-from-lovable.mjs https://ton-site.lovable.app` (télécharge aussi les images, le CV et la bande-son dans `public/assets/portfolio`).
+
+EN: content (projects, internships, certifications), messages and images uploaded from /admin live in Neon. Tables are created automatically on first use. Vercel variables: `DATABASE_URL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `NITRO_PRESET=vercel`. One-time migration from the old database: `DATABASE_URL="..." node scripts/import-from-lovable.mjs https://your-site.lovable.app` (also downloads images, the CV and the soundtrack into `public/assets/portfolio`).

@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { contactSchema } from "@/lib/contact.schema";
 
-const valid = { name: "Ama Koffi", email: "ama@example.com", message: "Bonjour, j'ai un projet web.", lang: "fr" };
+const valid = {
+  name: "Ama Koffi",
+  email: "ama@example.com",
+  message: "Bonjour, j'ai un projet web.",
+  lang: "fr",
+};
 
 describe("contact message rule", () => {
   it("accepts a complete message", () => {

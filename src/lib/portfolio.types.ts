@@ -1,7 +1,13 @@
-import type { Tables } from "@/integrations/supabase/types";
+import type { CertificationRow, InternshipRow, ProjectRow } from "./db.types";
 import type { L, LL, ProjectStatus } from "./content";
 
-export const PROJECT_STATUSES: ProjectStatus[] = ["production", "in_progress", "completed", "academic", "security"];
+export const PROJECT_STATUSES: ProjectStatus[] = [
+  "production",
+  "in_progress",
+  "completed",
+  "academic",
+  "security",
+];
 
 export type Project = {
   id: string;
@@ -33,15 +39,20 @@ export type Internship = {
 
 export type Certification = { id: string; title: L; year: string; image: string };
 
-export type Portfolio = { projects: Project[]; internships: Internship[]; certifications: Certification[] };
+export type Portfolio = {
+  projects: Project[];
+  internships: Internship[];
+  certifications: Certification[];
+};
 
-const isStatus = (value: string): value is ProjectStatus => (PROJECT_STATUSES as string[]).includes(value);
+const isStatus = (value: string): value is ProjectStatus =>
+  (PROJECT_STATUSES as string[]).includes(value);
 
 /** English falls back to French so a half-translated record never shows a blank. */
 const pair = (fr: string, en: string): L => ({ fr, en: en || fr });
 const lists = (fr: string[], en: string[]): LL => ({ fr, en: en.length > 0 ? en : fr });
 
-export function toProject(row: Tables<"projects">): Project {
+export function toProject(row: ProjectRow): Project {
   return {
     id: row.id,
     title: row.title,
@@ -55,7 +66,7 @@ export function toProject(row: Tables<"projects">): Project {
   };
 }
 
-export function toInternship(row: Tables<"internships">): Internship {
+export function toInternship(row: InternshipRow): Internship {
   return {
     id: row.id,
     company: row.company,
@@ -73,6 +84,11 @@ export function toInternship(row: Tables<"internships">): Internship {
   };
 }
 
-export function toCertification(row: Tables<"certifications">): Certification {
-  return { id: row.id, title: pair(row.title_fr, row.title_en), year: row.year, image: row.image_url ?? "" };
+export function toCertification(row: CertificationRow): Certification {
+  return {
+    id: row.id,
+    title: pair(row.title_fr, row.title_en),
+    year: row.year,
+    image: row.image_url ?? "",
+  };
 }

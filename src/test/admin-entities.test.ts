@@ -9,8 +9,22 @@ describe("admin project form", () => {
   });
 
   it("turns lines and comma lists into arrays and empty links into null", () => {
-    const values = { ...toForm(fields, null), title: " Demo ", features_fr: "Un\n\n Deux ", stack: "React, , Vite", demo_url: "  " };
+    const values = {
+      ...toForm(fields, null),
+      title: " Demo ",
+      features_fr: "Un\n\n Deux ",
+      stack: "React, , Vite",
+      demo_url: "  ",
+    };
     const result = toPayload(fields, values);
-    expect(result).toMatchObject({ payload: { title: "Demo", features_fr: ["Un", "Deux"], stack: ["React", "Vite"], demo_url: null, images: [] } });
+    expect(result).toMatchObject({
+      payload: {
+        title: "Demo",
+        features_fr: ["Un", "Deux"],
+        stack: ["React", "Vite"],
+        demo_url: null,
+        images: [],
+      },
+    });
   });
 });

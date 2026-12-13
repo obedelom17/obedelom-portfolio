@@ -1,17 +1,17 @@
-// Every uploaded image/PDF lives on the Lovable CDN; this maps "obext-1.webp" -> its URL.
-const pointers = import.meta.glob<{ url: string }>("../assets/portfolio/*.asset.json", {
-  eager: true,
-  import: "default",
-});
-
-const urls = new Map<string, string>();
-for (const [path, pointer] of Object.entries(pointers)) {
-  const file = path.split("/").pop()?.replace(/\.asset\.json$/, "");
-  if (file) urls.set(file, pointer.url);
-}
+// Images, the CV and the soundtrack are plain files in public/assets/portfolio.
+// The *.asset.json files in src/assets/portfolio only list which files exist; scripts/import-from-lovable.mjs downloads them once.
+const known = new Set(
+  Object.keys(import.meta.glob("../assets/portfolio/*.asset.json")).map(
+    (path) =>
+      path
+        .split("/")
+        .pop()
+        ?.replace(/\.asset\.json$/, "") ?? "",
+  ),
+);
 
 export function asset(file: string): string {
-  return urls.get(file) ?? "";
+  return known.has(file) ? `/assets/portfolio/${file}` : "";
 }
 
 export function gallery(slug: string, count: number): string[] {
