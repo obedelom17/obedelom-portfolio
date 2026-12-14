@@ -1,0 +1,60 @@
+import {
+  Accessibility,
+  Battery,
+  Bell,
+  Bluetooth,
+  Globe,
+  HardDrive,
+  Image,
+  Info,
+  Keyboard,
+  Lock,
+  Monitor,
+  PanelBottom,
+  RefreshCw,
+  User,
+  Volume2,
+  Wifi,
+  type LucideIcon,
+} from "lucide-react";
+
+export type Panel = { id: string; name: [string, string]; icon: LucideIcon; color: string };
+
+export const SETTINGS_PANELS: Panel[] = [
+  { id: "wifi", name: ["Wi-Fi et reseau", "Wi-Fi & Network"], icon: Wifi, color: "#3b82f6" },
+  { id: "bluetooth", name: ["Bluetooth", "Bluetooth"], icon: Bluetooth, color: "#2563eb" },
+  {
+    id: "display",
+    name: ["Apparence et ecran", "Appearance & Display"],
+    icon: Monitor,
+    color: "#8b5cf6",
+  },
+  { id: "wallpaper", name: ["Fond d'ecran", "Wallpaper"], icon: Image, color: "#ec4899" },
+  { id: "dock", name: ["Bureau et Dock", "Desktop & Dock"], icon: PanelBottom, color: "#0ea5e9" },
+  { id: "sound", name: ["Son", "Sound"], icon: Volume2, color: "#ef4444" },
+  { id: "notifications", name: ["Notifications", "Notifications"], icon: Bell, color: "#f97316" },
+  {
+    id: "language",
+    name: ["Langue et region", "Language & Region"],
+    icon: Globe,
+    color: "#14b8a6",
+  },
+  {
+    id: "accessibility",
+    name: ["Accessibilite", "Accessibility"],
+    icon: Accessibility,
+    color: "#6366f1",
+  },
+  { id: "users", name: ["Utilisateur", "User"], icon: User, color: "#64748b" },
+  { id: "battery", name: ["Batterie", "Battery"], icon: Battery, color: "#22c55e" },
+  { id: "storage", name: ["Stockage", "Storage"], icon: HardDrive, color: "#78716c" },
+  {
+    id: "keyboard",
+    name: ["Clavier et raccourcis", "Keyboard & Shortcuts"],
+    icon: Keyboard,
+    color: "#475569",
+  },
+  { id: "privacy", name: ["Confidentialite", "Privacy"], icon: Lock, color: "#0f766e" },
+  { id: "update", name: ["Mise a jour", "Software Update"], icon: RefreshCw, color: "#16a34a" },
+  { id: "about", name: ["A propos", "About"], icon: Info, color: "#94a3b8" },
+];

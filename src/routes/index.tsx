@@ -1,8 +1,7 @@
 import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { portfolioQueryOptions } from "@/lib/portfolio.queries";
 import { AppProvider } from "@/lib/app-context";
-import { OsProvider } from "@/lib/os";
-import { Desktop } from "@/components/os/desktop";
+import { Shell } from "@/components/os/shell";
 
 const TITLE = "AGBEBAVI Elom Obed — Ingénieur en informatique à Lomé, Togo";
 const DESCRIPTION =
@@ -50,9 +49,7 @@ function LoadError({ reset }: ErrorComponentProps) {
 function Index() {
   return (
     <AppProvider>
-      <OsProvider>
-        <Desktop />
-      </OsProvider>
+      <Shell />
     </AppProvider>
   );
 }

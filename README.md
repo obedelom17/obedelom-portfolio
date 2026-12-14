@@ -28,13 +28,13 @@ npm run dev
 - React
 - Tailwind CSS
 
-## Bureau interactif / Interactive desktop
+## ObedOS : un systeme d'exploitation dans le navigateur / An operating system in the browser
 
-FR : la page d'accueil est un bureau de type logiciel. Les rubriques (À propos, Projets, Formation, Stages, Compétences, Certifications, Terminal, Contact, CV, Réglages) s'ouvrent dans des fenêtres déplaçables, redimensionnables, réductibles et agrandissables. Recherche rapide avec Ctrl/Cmd + K. Sur téléphone, chaque fenêtre s'ouvre en plein écran depuis un écran d'accueil. Le contenu reste édité dans /admin et dans `src/lib/content.ts`.
+FR : la page d'accueil est un environnement de bureau complet. Systeme : ecran de demarrage et de verrouillage, veille / redemarrage / arret, barre de menus avec menus fonctionnels, Dock (agrandissement, rebond, position, masquage automatique), Launchpad, Mission Control, Spotlight (Ctrl/Cmd + K, calculs inclus), Centre de controle, Centre de notifications, fenetres deplacables / redimensionnables / aimantables aux bords, theme clair / sombre / auto, 7 couleurs d'accent, fonds d'ecran animes, Reglages (16 panneaux), Logitheque pour installer et retirer des applications. Disque virtuel (localStorage + IndexedDB) avec Fichiers, Corbeille, glisser-deposer et import. Applications : Fichiers, Terminal (ls, cd, cat, mkdir, rm, echo >, tree, neofetch...), Editeur de texte (Markdown), Code (execution JavaScript isolee), Notes, Rappels, Calendrier (jours feries du Togo), Calculatrice scientifique, Horloge (alarmes, chronometre, minuteur), Navigateur, Plans, Meteo, Musique (synthese audio), Videos, Photos, Dessin, Camera, Dictaphone, Snake, 2048, Demineur, Tetris, et les rubriques du portfolio (A propos, Projets, Formation, Stages, Competences, Certifications, Contact, CV).
 
-EN: the home page is a software-style desktop. Each section (About, Projects, Education, Internships, Skills, Certifications, Terminal, Contact, Resume, Settings) opens in a window that can be dragged, resized, minimized and maximized. Quick search with Ctrl/Cmd + K. On phones every window opens full screen from a home screen. Content is still edited in /admin and in `src/lib/content.ts`.
+EN: the home page is a full desktop environment: boot / lock / sleep / restart / shutdown, menu bar, animated Dock, Launchpad, Mission Control, Spotlight, Control Center, Notification Center, snapping windows, light / dark / auto themes, accent colours, animated wallpapers, 16 settings panels, an App Store to install and remove apps, a virtual disk with Files and Trash, and more than 30 working apps. The portfolio sections are apps too.
 
-Code: `src/lib/os.tsx` (window manager), `src/components/os/` (desktop, dock, windows) and `src/components/os/apps/` (one file per application).
+Code: `src/lib/os.tsx` (window manager), `src/lib/system.tsx` (power, overlays, notifications), `src/lib/vfs.ts` (virtual file system), `src/lib/settings.ts`, `src/lib/apps-meta.ts` (app catalogue), `src/components/os/` (shell) and `src/components/os/apps/` (one file per app). To add an app: add an entry in `apps-meta.ts`, create its component in `apps/` and add one line in `registry.tsx`.
 
 ## Base de données Neon / Neon database
 
