@@ -1,50 +1,63 @@
 "use client"
 
 import { useEffect } from "react"
-import { deviceTier, perfLevel, setPerfLevel, storedLevel, type Level } from "@/lib/perf"
+import { deviceTier, forcedFull, perfLevel, setPerfLevel, storedLevel, whenSettled, type Level } from "@/lib/perf"
 import { frame } from "@/lib/frame"
 
 /**
- * Garantit la fluidité sur n'importe quel appareil.
+ * Filet de sécurité : n'allège le site que si le défilement est RÉELLEMENT saccadé, de façon durable.
  *
- * Il mesure la durée réelle des images, d'abord pendant l'arrivée sur la page, puis à chaque défilement.
- * Si la médiane de 50 images dépasse le budget deux fois de suite, le niveau d'effets baisse d'un cran
- * (0 → 1 → 2) et le site s'allège aussitôt, sans rechargement. Le niveau est mémorisé quelques jours :
- * un appareil modeste démarre directement au bon réglage à la visite suivante.
+ * Correctif : l'ancienne version mesurait pendant le chargement (hydratation, intro, compilation WebGL),
+ * concluait à tort que la machine était lente, et coupait fond, halos, traînée et particules après quelques
+ * secondes — d'où les éléments qui « disparaissaient » avant que le site devienne fluide.
  *
- * Un écran 120 Hz n'est jamais pénalisé : le budget est une durée absolue (≈ 45 images/s minimum),
- * pas une cadence cible.
+ * Maintenant :
+ *  - aucune mesure avant la fin du chargement et de l'intro ;
+ *  - mesures uniquement pendant un vrai défilement de l'utilisateur (les 12 premières images de chaque geste sont ignorées) ;
+ *  - seuils tolérants (un écran bridé à 30 images/s ne déclenche rien) et 3 fenêtres consécutives mauvaises requises ;
+ *  - niveau mémorisé 12 h seulement ; `?fx=full` force tous les effets.
  */
 export function PerfGovernor() {
   useEffect(() => {
+    if (forcedFull()) {
+      setPerfLevel(0, false)
+      return
+    }
     const tier = deviceTier()
     const saved = storedLevel()
     const start: Level = saved ?? (tier === "low" ? 1 : 0)
     setPerfLevel(start, false)
     if (perfLevel() >= 2) return
 
-    const SAMPLES = 50
-    const BUDGET_1 = 22 // ms : sous ~45 images/s on passe au niveau 1
-    const BUDGET_2 = 36 // ms : sous ~28 images/s on passe au niveau 2
+    const SAMPLES = 60
+    const SKIP = 12
+    const BUDGET_1 = 40 // ms : médiane sous ~25 images/s en plein défilement
+    const BUDGET_2 = 60 // ms : médiane sous ~16 images/s
+    const NEED_BAD = 3
+
     let raf = 0
     let last = 0
-    let measuring = false
+    let running = false
+    let skipped = 0
     let bad = 0
+    let armed = false
+    let until = 0
     const frames: number[] = []
 
     const stop = () => {
-      measuring = false
+      running = false
       last = 0
+      skipped = 0
       frames.length = 0
     }
 
     const loop = (now: number) => {
-      if (document.hidden) return stop()
-      const live = frame.scrolling || now < until
-      if (!live) return stop()
+      if (document.hidden || !armed) return stop()
+      if (!(frame.scrolling || now < until)) return stop()
       if (last) {
         const d = now - last
-        if (d < 250) frames.push(d) // on ignore les gros trous (onglet en arrière-plan)
+        if (skipped < SKIP) skipped++
+        else if (d < 250) frames.push(d)
       }
       last = now
       if (frames.length >= SAMPLES) {
@@ -54,8 +67,7 @@ export function PerfGovernor() {
         const level = perfLevel()
         const limit = level === 0 ? BUDGET_1 : BUDGET_2
         if (median > limit) {
-          bad++
-          if (bad >= 2) {
+          if (++bad >= NEED_BAD) {
             bad = 0
             setPerfLevel((level + 1) as Level)
             if (perfLevel() >= 2) return stop()
@@ -65,23 +77,23 @@ export function PerfGovernor() {
       raf = requestAnimationFrame(loop)
     }
 
-    let until = 0
-    const kick = (ms: number) => {
-      until = Math.max(until, performance.now() + ms)
-      if (measuring) return
-      measuring = true
+    const kick = () => {
+      until = performance.now() + 300
+      if (running || !armed) return
+      running = true
       last = 0
+      skipped = 0
       raf = requestAnimationFrame(loop)
     }
 
-    // Arrivée sur la page : on laisse passer l'hydratation, puis on mesure 4 s.
-    const t0 = window.setTimeout(() => kick(4000), 1800)
-    const onScroll = () => kick(300)
-    window.addEventListener("scroll", onScroll, { passive: true })
+    const cancelSettled = whenSettled(() => {
+      armed = true
+    }, 2500)
+    window.addEventListener("scroll", kick, { passive: true })
     return () => {
-      window.clearTimeout(t0)
+      cancelSettled()
       cancelAnimationFrame(raf)
-      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("scroll", kick)
     }
   }, [])
   return null

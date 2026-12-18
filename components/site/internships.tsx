@@ -35,6 +35,8 @@ function InternshipBlock({ item, first }: { item: Internship; first: boolean }) 
                 <img
                   src={item.image_url}
                   alt={item.company}
+                  loading="lazy"
+                  decoding="async"
                   className="wipe aspect-[16/9] w-full object-cover object-[50%_40%]"
                 />
               </Parallax>
@@ -56,6 +58,8 @@ function InternshipBlock({ item, first }: { item: Internship; first: boolean }) 
                 <img
                   src={item.logo_url}
                   alt={`${f.logoAlt} ${item.company}`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-28 w-auto max-w-full self-start border border-line object-contain"
                 />
               )}

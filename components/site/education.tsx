@@ -22,6 +22,8 @@ export function Education() {
                 alt={f.caption}
                 width={1800}
                 height={1350}
+                loading="lazy"
+                decoding="async"
                 className="wipe aspect-[16/9] w-full object-cover object-[50%_40%]"
               />
             </Parallax>
@@ -39,6 +41,8 @@ export function Education() {
               alt={f.logoAlt}
               width={224}
               height={188}
+              loading="lazy"
+              decoding="async"
               className="h-28 w-auto self-start border border-line"
             />
             <a

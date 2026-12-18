@@ -42,8 +42,8 @@ export function isMin() {
   return perfLevel() >= 2
 }
 
-const KEY = "perf-level"
-const TTL = 3 * 24 * 3600 * 1000
+const KEY = "perf-level-v2"
+const TTL = 12 * 3600 * 1000
 
 export function setPerfLevel(level: Level, persist = true) {
   const root = document.documentElement
@@ -61,6 +61,11 @@ export function setPerfLevel(level: Level, persist = true) {
 /** Niveau mémorisé lors d'une visite récente (évite de re-dégrader à chaque ouverture). */
 export function storedLevel(): Level | null {
   try {
+    // ?fx=full : force tous les effets et efface le niveau mémorisé.
+    if (new URLSearchParams(location.search).get("fx") === "full") {
+      localStorage.removeItem(KEY)
+      return 0
+    }
     const raw = localStorage.getItem(KEY)
     if (!raw) return null
     const v = JSON.parse(raw) as { l: Level; t: number }
@@ -87,4 +92,40 @@ export function haptic(ms = 8) {
   try {
     if ("vibrate" in navigator && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) navigator.vibrate(ms)
   } catch {}
+}
+
+/** Vrai si l'utilisateur force tous les effets (?fx=full). */
+export function forcedFull() {
+  try {
+    return new URLSearchParams(location.search).get("fx") === "full"
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Exécute `cb` quand la page est réellement posée : chargement terminé, écran d'intro fini, navigateur au repos.
+ * Évite que les effets lourds (WebGL, canevas) démarrent pendant l'hydratation et fassent saccader l'arrivée.
+ */
+export function whenSettled(cb: () => void, extraDelay = 0) {
+  let cancelled = false
+  let timer = 0
+  const run = () => {
+    if (cancelled) return
+    const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }
+    if (w.requestIdleCallback) w.requestIdleCallback(() => !cancelled && cb(), { timeout: 1500 })
+    else timer = window.setTimeout(() => !cancelled && cb(), 50)
+  }
+  const check = () => {
+    if (cancelled) return
+    if (document.documentElement.dataset.loader) timer = window.setTimeout(check, 150)
+    else timer = window.setTimeout(run, extraDelay)
+  }
+  if (document.readyState === "complete") check()
+  else window.addEventListener("load", check, { once: true })
+  return () => {
+    cancelled = true
+    window.clearTimeout(timer)
+    window.removeEventListener("load", check)
+  }
 }

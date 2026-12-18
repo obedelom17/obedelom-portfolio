@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 import { createLoop, frame } from "@/lib/frame"
-import { deviceTier, isTouch, perfLevel } from "@/lib/perf"
+import { deviceTier, isTouch, perfLevel, whenSettled } from "@/lib/perf"
 
 const VERT = `attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`
 
@@ -54,6 +54,8 @@ export function ShaderBg() {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    let teardown: (() => void) | void
+    const init = (): (() => void) | void => {
     const cv = ref.current
     if (!cv) return
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -169,6 +171,15 @@ export function ShaderBg() {
       host.removeEventListener("pointermove", onMove)
       host.removeEventListener("pointerdown", onDown)
       gl.getExtension("WEBGL_lose_context")?.loseContext()
+    }
+    }
+    // Le fond WebGL (compilation du shader) démarre une fois la page posée : plus de saccade à l'arrivée.
+    const cancel = whenSettled(() => {
+      teardown = init()
+    }, 200)
+    return () => {
+      cancel()
+      teardown?.()
     }
   }, [])
 

@@ -100,37 +100,54 @@ export function ParticleField({ className = "" }: { className?: string }) {
       }
 
       ctx.lineWidth = 1
+      // Traits regroupés en 4 paliers d'opacité : 4 tracés par image au lieu de plusieurs centaines.
+      const B = 4
+      const MAXD = 130 * 130
+      const paths: Path2D[] = []
+      for (let k = 0; k < B; k++) paths.push(new Path2D())
+      const has = [false, false, false, false]
+      const mouseLines = new Path2D()
+      let mouseAny = false
       for (let i = 0; i < parts.length; i++) {
         const a = parts[i]
         for (let j = i + 1; j < parts.length; j++) {
           const bb = parts[j]
           const dx = a.x - bb.x
+          if (dx > 130 || dx < -130) continue
           const dy = a.y - bb.y
           const d2 = dx * dx + dy * dy
-          if (d2 < 130 * 130) {
-            ctx.strokeStyle = `rgba(${r},${g},${b},${(1 - Math.sqrt(d2) / 130) * 0.32})`
-            ctx.beginPath()
-            ctx.moveTo(a.x, a.y)
-            ctx.lineTo(bb.x, bb.y)
-            ctx.stroke()
+          if (d2 < MAXD) {
+            const k = Math.min(B - 1, Math.floor((1 - d2 / MAXD) * B))
+            paths[k].moveTo(a.x, a.y)
+            paths[k].lineTo(bb.x, bb.y)
+            has[k] = true
           }
         }
         const mx = a.x - mouse.x
         const my = a.y - mouse.y
-        const md = mx * mx + my * my
-        if (md < 190 * 190) {
-          ctx.strokeStyle = `rgba(${r},${g},${b},${(1 - Math.sqrt(md) / 190) * 0.6})`
-          ctx.beginPath()
-          ctx.moveTo(a.x, a.y)
-          ctx.lineTo(mouse.x, mouse.y)
-          ctx.stroke()
+        if (mx * mx + my * my < 190 * 190) {
+          mouseLines.moveTo(a.x, a.y)
+          mouseLines.lineTo(mouse.x, mouse.y)
+          mouseAny = true
         }
-        ctx.fillStyle = `rgba(${r},${g},${b},0.75)`
-        ctx.beginPath()
-        ctx.arc(a.x, a.y, 1.7, 0, Math.PI * 2)
-        ctx.fill()
       }
-    })
+      for (let k = 0; k < B; k++) {
+        if (!has[k]) continue
+        ctx.strokeStyle = `rgba(${r},${g},${b},${(((k + 0.5) / B) * 0.32).toFixed(3)})`
+        ctx.stroke(paths[k])
+      }
+      if (mouseAny) {
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.35)`
+        ctx.stroke(mouseLines)
+      }
+      ctx.fillStyle = `rgba(${r},${g},${b},0.75)`
+      ctx.beginPath()
+      for (const p of parts) {
+        ctx.moveTo(p.x + 1.7, p.y)
+        ctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2)
+      }
+      ctx.fill()
+    }, { fps: 40 })
 
     readColor()
     resize()
