@@ -106,7 +106,12 @@ export function Hero({
           <RotatingWords words={t.hero.roles} />
         </p>
 
-        <div className="mt-12 grid gap-10 md:grid-cols-12">
+        <p className="avail-pill fade-up mt-8" style={d(950)}>
+          <span className="avail-pill__dot" aria-hidden />
+          {t.hero.available}
+        </p>
+
+        <div className="mt-10 grid gap-10 md:grid-cols-12">
           <p className="fade-up max-w-xl text-lg leading-relaxed text-muted md:col-span-6 md:col-start-1" style={d(1000)}>
             {t.hero.intro}
           </p>

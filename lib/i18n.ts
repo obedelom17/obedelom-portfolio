@@ -27,6 +27,7 @@ export const dictionary = {
       roles: ["Développeur web", "Développeur full stack", "Étudiant en génie logiciel"],
       photoCaption: "AGBEBAVI Elom Obed",
       stats: { projects: "projets", certifications: "certifications", since: "en développement depuis" },
+      available: "Ouvert aux stages et opportunités",
     },
     about: {
       label: "À propos",
@@ -143,6 +144,8 @@ export const dictionary = {
       zoom: "Agrandir l'image",
       video: "Vidéo",
       empty: "Aucun projet pour le moment.",
+      filterAll: "Tous",
+      filterLabel: "Filtrer par technologie",
     },
     skills: {
       label: "Compétences",
@@ -216,6 +219,7 @@ export const dictionary = {
       roles: ["Web developer", "Full stack developer", "Software engineering student"],
       photoCaption: "AGBEBAVI Elom Obed",
       stats: { projects: "projects", certifications: "certifications", since: "building since" },
+      available: "Open to internships and opportunities",
     },
     about: {
       label: "About",
@@ -332,6 +336,8 @@ export const dictionary = {
       zoom: "Enlarge image",
       video: "Video",
       empty: "No projects yet.",
+      filterAll: "All",
+      filterLabel: "Filter by technology",
     },
     skills: {
       label: "Skills",

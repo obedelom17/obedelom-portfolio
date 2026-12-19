@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { ArrowUpRight, Maximize2 } from "lucide-react"
 import { useApp } from "@/components/providers"
 import { Reveal } from "@/components/reveal"
@@ -194,15 +194,44 @@ function ProjectRow({ project, number }: { project: Project; number: string }) {
 
 export function Projects({ projects, index = "03" }: { projects: Project[]; index?: string }) {
   const { t } = useApp()
+  const [tech, setTech] = useState<string | null>(null)
+
+  // Les technologies les plus présentes (au moins 2 projets), pour des filtres utiles et peu nombreux.
+  const techs = useMemo(() => {
+    const count = new Map<string, number>()
+    for (const p of projects) for (const s of new Set(p.stack ?? [])) count.set(s, (count.get(s) ?? 0) + 1)
+    return [...count.entries()]
+      .filter(([, n]) => n >= 2)
+      .sort((x, y) => y[1] - x[1])
+      .slice(0, 7)
+      .map(([name]) => name)
+  }, [projects])
+
+  const shown = useMemo(() => (tech ? projects.filter((p) => p.stack?.includes(tech)) : projects), [projects, tech])
+
   return (
     <Section id="projets" index={index} label={t.projects.label} title={t.projects.title}>
       {projects.length === 0 ? (
         <p className="text-muted">{t.projects.empty}</p>
       ) : (
         <div>
-          <ProjectIndex projects={projects} />
-          {projects.map((p, i) => (
-            <Reveal key={p.id}>
+          {techs.length > 0 && (
+            <div className="chip-row" role="group" aria-label={t.projects.filterLabel}>
+              <button type="button" className="chip" aria-pressed={tech === null} onClick={() => setTech(null)}>
+                {t.projects.filterAll}
+                <span className="chip__n">{projects.length}</span>
+              </button>
+              {techs.map((name) => (
+                <button key={name} type="button" className="chip" aria-pressed={tech === name} onClick={() => setTech(tech === name ? null : name)}>
+                  {name}
+                  <span className="chip__n">{projects.filter((p) => p.stack?.includes(name)).length}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <ProjectIndex key={tech ?? "all"} projects={shown} />
+          {shown.map((p, i) => (
+            <Reveal key={`${tech ?? "all"}-${p.id}`}>
               <ProjectRow project={p} number={String(i + 1).padStart(2, "0")} />
             </Reveal>
           ))}

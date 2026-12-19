@@ -46,6 +46,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Person",
+              name: "AGBEBAVI Elom Obed",
+              url: siteUrl,
+              jobTitle: "Ingénieur en informatique",
+              alumniOf: "IAI-Togo",
+              address: { "@type": "PostalAddress", addressLocality: "Lomé", addressCountry: "TG" },
+              sameAs: ["https://github.com/obedelom17"],
+            }),
+          }}
+        />
         <Providers>{children}</Providers>
         {process.env.NODE_ENV === "production" && <Analytics />}
       </body>
